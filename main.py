@@ -6,6 +6,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    DIFFICULTY_SCORE_STEP, DIFFICULTY_MAX_BONUS,
     WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
 )
 from entities import Background, Player, Enemy
@@ -73,7 +74,7 @@ class Game:
             elif self.paused:
                 self.handle_pause_event(event)  # 일시정지 중 입력은 여기서만 처리 (적 생성·발사 없음)
             elif event.type == SPAWN_ENEMY and not self.game_over:
-                enemy = Enemy()
+                enemy = Enemy(self.speed_bonus())
                 self.enemies.add(enemy)
                 self.all_sprites.add(enemy)
             elif event.type == pygame.KEYDOWN:
@@ -91,6 +92,10 @@ class Game:
                     self.reset()
                 elif event.key == pygame.K_p and not self.game_over:
                     self.paused = True
+
+    def speed_bonus(self):
+        """점수에 따라 새로 나오는 적에게 더해 줄 속도. DIFFICULTY_SCORE_STEP 점마다 1씩, 최대 DIFFICULTY_MAX_BONUS."""
+        return min(self.score // DIFFICULTY_SCORE_STEP, DIFFICULTY_MAX_BONUS)
 
     def handle_pause_event(self, event):
         """일시정지 중의 입력: P 면 이어서 진행, ESC 면 종료. 적 생성·발사는 없다."""
@@ -178,6 +183,7 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10,10))
+        self.draw_text(f"LEVEL: {self.speed_bonus() + 1}", self.font, WHITE, midtop=(WIDTH // 2, 10))
         if self.game_over:
             self.draw_game_over()
         if self.paused:
