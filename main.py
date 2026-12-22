@@ -81,6 +81,8 @@ class Game:
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
+        self.shots_fired = 0
+        self.shots_hit = 0
         self.lives = START_LIVES
         self.game_over = False
         self.combo = 0
@@ -109,6 +111,7 @@ class Game:
                     bullet = self.player.shoot()
                     self.bullets.add(bullet)
                     self.all_sprites.add(bullet)
+                    self.shots_fired += 1
                     play_sound(self.shoot_sound)
                 
                 # TODO(F5): 게임 오버 상태에서 R 키를 누르면 self.reset() 으로 새 판을 시작할 것.
@@ -150,6 +153,7 @@ class Game:
         # TODO(F3): 총알과 적이 부딪히면 둘 다 없애고, 맞힌 적 하나당 SCORE_PER_ENEMY 점을 더할 것.
         #           힌트: pygame.sprite.groupcollide
         hits = pygame.sprite.groupcollide(self.bullets, self.enemies, True, True)
+        self.shots_hit += len(hits)
         if hits:
             play_sound(self.explosion_sound)
 
@@ -245,6 +249,9 @@ class Game:
 
     def draw_game_over(self):
         """게임 오버 화면. self.game_over 가 True 일 때 draw() 가 부른다."""
+        accuracy = 0.0
+        if self.shots_fired > 0:
+            accuracy = self.shots_hit / self.shots_fired * 100
         # TODO(F4): 화면 가운데에 "GAME OVER" 와 이번 판 점수를 표시할 것.
         game_over_font = pygame.font.Font(None, 64)
         self.draw_text("GAME OVER", game_over_font, WHITE, center=(WIDTH // 2, HEIGHT // 2 - 90))
@@ -252,6 +259,7 @@ class Game:
 
         # TODO(F5): 최고 점수("HIGH SCORE: 300")와 재시작 안내("Press R to restart")도 표시할 것.
         self.draw_text(f"HIGH SCORE: {self.high_score}", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 65))
+        self.draw_text(f"ACCURACY: {accuracy:.1f}% ({self.shots_hit}/{self.shots_fired})", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 100))
         self.draw_text("Press R to restart", self.font, WHITE, center=(WIDTH // 2, HEIGHT // 2 + 135))
 
     # ---------------- 게임 루프 ----------------
