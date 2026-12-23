@@ -183,7 +183,11 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         # TODO(F3): 화면 왼쪽 위에 현재 점수를 "SCORE: 120" 형태로 표시할 것.
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10,10))
-        self.draw_text(f"LEVEL: {self.speed_bonus() + 1}", self.font, WHITE, midtop=(WIDTH // 2, 10))
+        if self.speed_bonus() >= DIFFICULTY_MAX_BONUS:
+            # 최대 레벨이면 더 이상 어려워지지 않는다는 것을 알 수 있게 MAX 를 노란색으로 표시한다.
+            self.draw_text("LEVEL: MAX", self.font, YELLOW, midtop=(WIDTH // 2, 10))
+        else:
+            self.draw_text(f"LEVEL: {self.speed_bonus() + 1}", self.font, WHITE, midtop=(WIDTH // 2, 10))
         if self.game_over:
             self.draw_game_over()
         if self.paused:
