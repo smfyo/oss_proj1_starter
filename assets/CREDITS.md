@@ -27,3 +27,5 @@ License (CC0) You can copy, modify, distribute and perform the work, even for co
 
 Get more resources at ansimuz.com, Spread the word!
 ```
+
+- sounds/shoot.wav, sounds/explosion.wav: Python wave 모듈로 직접 생성한 효과음 (AI 도움으로 스크립트 작성)
